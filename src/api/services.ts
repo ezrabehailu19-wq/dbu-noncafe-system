@@ -5,7 +5,7 @@ export const UPLOAD_TIMEOUT_MS = 120_000
 // Vite replaces this at build time; with VITE_USE_MOCK=false the dynamic import below is dead code and the mock module
 // (fictional students, demo OTP) is NOT shipped. scripts/check-prod-bundle.mjs verifies this.
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
-const mock = () => import('./mocks')
+const mock = () => import('./mock')
 const d = <T,>(p: Promise<{ data: T }>) => p.then(r => r.data)
 // No student-facing call puts an id in a URL or query: ownership comes from the session (/me endpoints) and is enforced by the backend.
 export interface StartResult { maskedEmail?: string; expiresInSeconds: number; resendAfterSeconds: number }
