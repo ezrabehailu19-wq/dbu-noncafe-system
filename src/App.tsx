@@ -9,7 +9,6 @@ const Otp = lazy(() => import('./pages/student/Otp'))
 const Dashboard = lazy(() => import('./pages/student/Dashboard'))
 const Eligibility = lazy(() => import('./pages/student/Eligibility'))
 const Apply = lazy(() => import('./pages/student/Apply'))
-//const StaffApp = lazy(() => import('./staff/StaffApp'))
 const MyApplication = lazy(() => import('./pages/student/MyApplication'))
 const Notifications = lazy(() => import('./pages/student/Notifications'))
 export default function App() {
