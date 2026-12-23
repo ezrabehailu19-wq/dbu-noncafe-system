@@ -4,16 +4,16 @@ import { cleanup } from '@testing-library/react'
 import toast from 'react-hot-toast'
 
 // Provide localStorage for jsdom tests when the environment does not expose it.
-const createMemoryStorage = (): Storage => {
-  const data = new Map<string, string>()
+const createMemoryStorage = () => {
+  const data = new Map()
   return {
     get length() { return data.size },
     clear: () => data.clear(),
-    getItem: (key: string) => data.get(key) ?? null,
-    key: (index: number) => Array.from(data.keys())[index] ?? null,
-    removeItem: (key: string) => data.delete(key),
-    setItem: (key: string, value: string) => data.set(String(key), String(value)),
-  } as Storage
+    getItem: (key) => data.get(key) ?? null,
+    key: (index) => Array.from(data.keys())[index] ?? null,
+    removeItem: (key) => data.delete(key),
+    setItem: (key, value) => data.set(String(key), String(value)),
+  }
 }
 Object.defineProperty(window, 'localStorage', {
   configurable: true,
@@ -28,4 +28,4 @@ afterEach(() => {
 })
 
 // jsdom lacks matchMedia (react-hot-toast reads prefers-reduced-motion).
-if (!window.matchMedia) window.matchMedia = (q: string) => ({ matches: false, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false }) as MediaQueryList
+if (!window.matchMedia) window.matchMedia = (q) => ({ matches: false, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false })
