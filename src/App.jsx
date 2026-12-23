@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import {jsx as _jsx, jsxs as _jsxs} from "react/jsx-runtime";import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './auth/ProtectedRoute'
 import StudentLayout from './layouts/StudentLayout'
@@ -13,10 +13,10 @@ const MyApplication = lazy(() => import('./pages/student/MyApplication'))
 const Notifications = lazy(() => import('./pages/student/Notifications'))
 export default function App() {
   const { t } = useI18n()
-  return <Suspense fallback={<p className="p-6 text-muted" role="status">{t('common.loading')}</p>}><Routes>
-    <Route path="/" element={<Landing />} /><Route path="/identify" element={<Identify />} /><Route path="/verify" element={<Otp />} />
-    <Route element={<ProtectedRoute roles={['STUDENT']} to="/identify" />}><Route element={<StudentLayout />}>
-      <Route path="/dashboard" element={<Dashboard />} /><Route path="/eligibility" element={<Eligibility />} /><Route path="/apply" element={<Apply />} />
-      <Route path="/my-application" element={<MyApplication />} /><Route path="/notifications" element={<Notifications />} /></Route></Route>
-    <Route path="*" element={<Navigate to="/" replace />} /></Routes></Suspense>
+  return _jsx(Suspense, { fallback: _jsx('p', { className: "p-6 text-muted" , role: "status", children: t('common.loading')}), children: _jsxs(Routes, { children: [
+    _jsx(Route, { path: "/", element: _jsx(Landing, {} ),} ), _jsx(Route, { path: "/identify", element: _jsx(Identify, {} ),} ), _jsx(Route, { path: "/verify", element: _jsx(Otp, {} ),} )
+    , _jsx(Route, { element: _jsx(ProtectedRoute, { roles: ['STUDENT'], to: "/identify",} ), children: _jsxs(Route, { element: _jsx(StudentLayout, {} ), children: [
+      _jsx(Route, { path: "/dashboard", element: _jsx(Dashboard, {} ),} ), _jsx(Route, { path: "/eligibility", element: _jsx(Eligibility, {} ),} ), _jsx(Route, { path: "/apply", element: _jsx(Apply, {} ),} )
+      , _jsx(Route, { path: "/my-application", element: _jsx(MyApplication, {} ),} ), _jsx(Route, { path: "/notifications", element: _jsx(Notifications, {} ),} )]})})
+    , _jsx(Route, { path: "*", element: _jsx(Navigate, { to: "/", replace: true,} ),} )]})})
 }
