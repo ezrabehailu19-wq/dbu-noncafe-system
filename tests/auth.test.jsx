@@ -36,7 +36,7 @@ describe('student authentication', () => {
     mockConfig.otpTtlSeconds = 1; const u = userEvent.setup(); mount('/identify'); await enterId(u, 'DBU1400001'); await screen.findByLabelText('Verification code')
     expect(await screen.findByText(/This code has expired/, {}, { timeout: 3000 })).toBeInTheDocument(); await u.type(screen.getByLabelText('Verification code'), '123456'); expect(screen.getByRole('button', { name: 'Verify' })).toBeDisabled() })
   it('T6b expired OTP: server-side OTP_EXPIRED is mapped (service level)', async () => {
-    await authApi.start('DBU1400001'); const now = Date.now(); vi.spyOn(Date, 'now').mockReturnValue(now + 130_000)
+    await authApi.start('DBU1400001'); const now = Date.now(); vi.spyOn(Date, 'now').mockReturnValue(now + 130000)
     await expect(authApi.verifyOtp('DBU1400001', '123456')).rejects.toMatchObject({ response: { data: { code: 'OTP_EXPIRED' } } }); vi.restoreAllMocks() })
   it('T7 reused OTP is rejected (service level)', async () => {
     await authApi.start('DBU1400001'); await authApi.verifyOtp('DBU1400001', '123456')
