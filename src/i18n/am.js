@@ -1,6 +1,6 @@
-// አማርኛ ትርጉም። DRAFT: must be reviewed by a native speaker / DBU before production.
-import type { Key } from './en'
-export const am: Record<Key, string> = {
+
+
+export const am = {
   'lang.label': 'ቋንቋ', 'lang.en': 'En', 'lang.am': 'አማ',
   'app.univ': 'ደብረ ብርሃን ዩኒቨርሲቲ', 'app.name': 'የነን-ካፌ ምዝገባ', 'app.title': 'የነን-ካፌ ተማሪዎች ምዝገባ',
   'logo.alt': 'የደብረ ብርሃን ዩኒቨርሲቲ አርማ',
