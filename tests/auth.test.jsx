@@ -12,7 +12,7 @@ describe('student authentication', () => {
   for (const transition of [true, false]) for (let run = 1; run <= 3; run++)
     it(`T9 verify -> eligibility directly, never back to /identify (startTransition=${transition}, run ${run})`, async () => {
       const u = userEvent.setup(); mount('/identify', transition); await login(u); await eligHeading()
-      const seen: string[] = []; const t = setInterval(() => seen.push(path()), 2); await new Promise(r => setTimeout(r, 400)); clearInterval(t)
+      const seen = []; const t = setInterval(() => seen.push(path()), 2); await new Promise(r => setTimeout(r, 400)); clearInterval(t)
       expect(seen.every(p => p === '/eligibility')).toBe(true) })
   it('T1 valid mock ID shows masked email and OTP step', async () => {
     const u = userEvent.setup(); mount('/identify'); await enterId(u, 'DBU1400001'); expect(await screen.findByLabelText('Verification code')).toBeInTheDocument(); expect(screen.getByText(/s••••••@u••••••\.example/)).toBeInTheDocument() })
@@ -67,6 +67,6 @@ describe('student authentication', () => {
     await u.click(screen.getAllByRole('button', { name: 'Sign out' })[0]); await screen.findByRole('heading', { name: /Register as a non-cafe student/ })
     await back(); await screen.findByLabelText('University ID'); expect(path()).toBe('/identify'); expect(screen.queryByText(/Welcome/)).toBeNull() })
   it('T12b ineligible / closed / existing / unavailable students see the right blocked state', async () => {
-    const cases: [string, RegExp][] = [['DBU1400002', /You can’t apply right now/], ['DBU1400003', /Registration is closed/], ['DBU1400004', /You already applied/], ['DBU1400005', /Eligibility check unavailable/]]
+    const cases = [['DBU1400002', /You can’t apply right now/], ['DBU1400003', /Registration is closed/], ['DBU1400004', /You already applied/], ['DBU1400005', /Eligibility check unavailable/]]
     for (const [id, re] of cases) { const u = userEvent.setup(); const r = mount('/identify'); await login(u, id); expect(await screen.findByRole('heading', { name: re })).toBeInTheDocument(); r.unmount(); sessionStorage.clear() } })
 })
