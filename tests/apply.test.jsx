@@ -1,15 +1,15 @@
-// MOCK-BACKED (jsdom). Backend re-validation is simulated by api/mock.ts, not the real Spring Boot service.
+// MOCK-BACKED (jsdom). Backend re-validation is simulated by api/mock.js, not the real Spring Boot service.
 import { screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fast, login, mount, path, readyReadTerms } from './helpers'
 const pdf = () => new File(['%PDF-1.4 sample'], 'letter.pdf', { type: 'application/pdf' })
-async function openForm(u: ReturnType<typeof userEvent.setup>, id = 'DBU1400001') {
+async function openForm(u, id = 'DBU1400001') {
   mount('/identify'); await login(u, id); await u.click(await screen.findByRole('link', { name: 'Continue to application' })); await screen.findByRole('heading', { name: 'Non-cafe application' }) }
-async function fill(u: ReturnType<typeof userEvent.setup>, o: { net?: string; phone?: string; cbe?: string; file?: boolean } = {}) {
+async function fill(u, o = {}) {
   const { net = 'Ethio telecom', phone = '0911223344', cbe = '1000123456789', file = true } = o
   await u.click(screen.getByRole('radio', { name: new RegExp(net) })); await u.type(screen.getByLabelText(/^Phone number/), phone); await u.type(screen.getByLabelText(/CBE account number/), cbe)
-  if (file) await u.upload(document.getElementById('docs') as HTMLInputElement, pdf()) }
+  if (file) await u.upload(document.getElementById('docs') , pdf()) }
 beforeEach(fast)
 describe('application form', () => {
   it('official name, ID, department are read-only (no inputs) and CBE is the only bank field', async () => {
@@ -22,7 +22,7 @@ describe('application form', () => {
     await fill(u, { file: false }); await waitFor(() => expect(review).toBeEnabled()); await u.click(review); expect(await screen.findByText('Add at least one document.')).toBeInTheDocument() })
   it('T17 invalid CBE numbers are rejected with specific messages', async () => {
     const u = userEvent.setup(); await openForm(u); const f = screen.getByLabelText(/CBE account number/)
-    const cases: [string, RegExp][] = [['12345', /exactly 13 digits/], ['2000123456789', /must start with 1000/], ['1000abc456789', /Use digits only: no letters/]]
+    const cases = [['12345', /exactly 13 digits/], ['2000123456789', /must start with 1000/], ['1000abc456789', /Use digits only: no letters/]]
     for (const [v, re] of cases) { await u.clear(f); await u.type(f, v); expect(await screen.findByText(re)).toBeInTheDocument() } })
   it('T18 phone must match the selected network prefix', async () => {
     const u = userEvent.setup(); await openForm(u); await u.click(screen.getByRole('radio', { name: /Safaricom/ })); await u.type(screen.getByLabelText(/^Phone number/), '0911223344')
