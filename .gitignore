@@ -1,23 +1,19 @@
-# dependencies
+# Dependencies
 node_modules/
 
-# build output
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Test output
+coverage/
+
+# TypeScript conversion backup
+temp-ts-backup/
+
+# Build output
 dist/
 
-# environment files (keep the example, ignore the real ones)
-.env
-.env.local
-.env.*.local
-
-# logs
+# Logs
 *.log
-npm-debug.log*
-
-# editor / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# test output
-coverage/
