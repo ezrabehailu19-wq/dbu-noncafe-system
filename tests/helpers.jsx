@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import {jsx as _jsx} from "react/jsx-runtime";import { render, screen, waitFor } from '@testing-library/react'
 
 import { expect } from 'vitest'
 import { BrowserRouter } from 'react-router-dom'
@@ -8,10 +8,10 @@ import Providers from '../src/providers'
 import { pending } from '../src/auth/pending'
 import { mockConfig, mockReset } from '../src/api/mock'
 export const fast = () => { mockReset(); mockConfig.latencyMs = 5; pending.clear() }
-/** Same tree as main.jsx. `transition` enables the React Router v7 behaviour that exposed the original bug. */
+/** Same tree as main.tsx. `transition` enables the React Router v7 behaviour that exposed the original bug. */
 export function mount(path = '/', transition = true) {
   window.history.pushState({}, '', path)
-  return render(<StrictMode><BrowserRouter future={{ v7_startTransition: transition, v7_relativeSplatPath: true }}><Providers><App /></Providers></BrowserRouter></StrictMode>)
+  return render(_jsx(StrictMode, { children: _jsx(BrowserRouter, { future: { v7_startTransition: transition, v7_relativeSplatPath: true }, children: _jsx(Providers, { children: _jsx(App, {} )})})}))
 }
 export const path = () => window.location.pathname
 export async function enterId(u, id) {
