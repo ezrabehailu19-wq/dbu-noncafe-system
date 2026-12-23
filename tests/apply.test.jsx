@@ -1,4 +1,4 @@
-// MOCK-BACKED (jsdom). Backend re-validation is simulated by api/mock.js, not the real Spring Boot service.
+// MOCK-BACKED (jsdom). Backend re-validation is simulated by api/mock.ts, not the real Spring Boot service.
 import { screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
