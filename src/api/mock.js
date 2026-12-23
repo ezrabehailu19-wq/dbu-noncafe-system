@@ -1,14 +1,14 @@
-// FICTIONAL SAMPLE DATA. Loaded only when VITE_USE_MOCK !== 'false' (never part of a production build).
+ function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }// FICTIONAL SAMPLE DATA. Loaded only when VITE_USE_MOCK !== 'false' (never part of a production build).
 // Every behaviour here simulates what the real backend/Registrar would do; it proves nothing about the real services.
 import { cbeAccountError, phoneError } from '../validation'
-import type { Eligibility, EligibilityStatus, Student, Terms, SubmitResult, MyRegistration, AppNotification } from '../types'
-const wait = <T,>(v: T, ms = 400) => new Promise<T>(r => setTimeout(() => r(v), ms))
-const err = (status: number, code: string, extra = {}) => Promise.reject({ response: { status, data: { code, ...extra } } })
+
+const wait = (v, ms = 400) => new Promise(r => setTimeout(() => r(v), ms))
+const err = (status, code, extra = {}) => Promise.reject({ response: { status, data: { code, ...extra } } })
 export const mockConfig = { otpTtlSeconds: 120, latencyMs: 400, resendAfterSeconds: 30 }
-interface Scenario { student: Student; elig: EligibilityStatus; hasEmail: boolean; reason?: string }
-const mk = (n: number, name: string, department: string, year: number): Student => ({ id: 's' + n, universityId: `DBU140000${n}`, name, role: 'STUDENT', department, year, maskedEmail: 's••••••@u••••••.example' })
+
+const mk = (n, name, department, year) => ({ id: 's' + n, universityId: `DBU140000${n}`, name, role: 'STUDENT', department, year, maskedEmail: 's••••••@u••••••.example' })
 // Demo IDs (code 123456 for all with an email). Anything else behaves like an unknown ID.
-const scenarios: Record<string, Scenario> = {
+const scenarios = {
   DBU1400001: { student: mk(1, 'Sample Student', 'Computer Science', 3), elig: 'ELIGIBLE', hasEmail: true },
   DBU1400002: { student: mk(2, 'Sample Ineligible', 'Mathematics', 2), elig: 'NOT_ELIGIBLE', hasEmail: true, reason: 'Sample reason: academic status.' },
   DBU1400003: { student: mk(3, 'Sample Closed', 'Physics', 1), elig: 'PERIOD_CLOSED', hasEmail: true },
@@ -17,24 +17,24 @@ const scenarios: Record<string, Scenario> = {
   DBU1400006: { student: mk(6, 'Sample NoEmail', 'History', 2), elig: 'ELIGIBLE', hasEmail: false },
 }
 const SK = 'mock-session'
-const state = { attempts: new Map<string, number>(), used: new Set<string>(), issuedAt: new Map<string, number>(), submitted: new Map<string, string>(), keys: new Map<string, string>() }
+const state = { attempts: new Map(), used: new Set(), issuedAt: new Map(), submitted: new Map(), keys: new Map() }
 export const mockReset = () => { state.attempts.clear(); state.used.clear(); state.issuedAt.clear(); state.submitted.clear(); state.keys.clear(); mockConfig.otpTtlSeconds = 120; mockConfig.latencyMs = 400; mockConfig.resendAfterSeconds = 30 }
-const sc = (id: string) => scenarios[id.toUpperCase()]
-const issue = (id: string) => { state.used.delete(id.toUpperCase()); state.issuedAt.set(id.toUpperCase(), Date.now()) }
-const startResult = (id: string) => ({ maskedEmail: sc(id)?.hasEmail === false ? undefined : 's••••••@u••••••.example', expiresInSeconds: mockConfig.otpTtlSeconds, resendAfterSeconds: mockConfig.resendAfterSeconds })
+const sc = (id) => scenarios[id.toUpperCase()]
+const issue = (id) => { state.used.delete(id.toUpperCase()); state.issuedAt.set(id.toUpperCase(), Date.now()) }
+const startResult = (id) => ({ maskedEmail: _optionalChain([sc, 'call', _ => _(id), 'optionalAccess', _2 => _2.hasEmail]) === false ? undefined : 's••••••@u••••••.example', expiresInSeconds: mockConfig.otpTtlSeconds, resendAfterSeconds: mockConfig.resendAfterSeconds })
 const current = () => { const id = sessionStorage.getItem(SK); return id ? sc(id) : undefined }
 export const authMock = {
   // Same response shape for ANY id: the UI must not reveal whether an id exists.
-  start: (id: string) => { issue(id); return wait(startResult(id), mockConfig.latencyMs) },
-  verifyOtp: (id: string, code: string) => {
+  start: (id) => { issue(id); return wait(startResult(id), mockConfig.latencyMs) },
+  verifyOtp: (id, code) => {
     const k = id.toUpperCase(), s = sc(k)
     if (state.used.has(k)) return err(400, 'OTP_USED')
-    if ((state.attempts.get(k) ?? 0) >= 5) return err(429, 'RATE_LIMITED', { retryAfterSeconds: 60 })
-    if (!s || !s.hasEmail || code !== '123456') { state.attempts.set(k, (state.attempts.get(k) ?? 0) + 1); return wait(null, mockConfig.latencyMs).then(() => err(400, 'OTP_INVALID')) }
-    if (Date.now() - (state.issuedAt.get(k) ?? 0) > mockConfig.otpTtlSeconds * 1000) return err(400, 'OTP_EXPIRED')
+    if ((_nullishCoalesce(state.attempts.get(k), () => ( 0))) >= 5) return err(429, 'RATE_LIMITED', { retryAfterSeconds: 60 })
+    if (!s || !s.hasEmail || code !== '123456') { state.attempts.set(k, (_nullishCoalesce(state.attempts.get(k), () => ( 0))) + 1); return wait(null, mockConfig.latencyMs).then(() => err(400, 'OTP_INVALID')) }
+    if (Date.now() - (_nullishCoalesce(state.issuedAt.get(k), () => ( 0))) > mockConfig.otpTtlSeconds * 1000) return err(400, 'OTP_EXPIRED')
     state.used.add(k); state.attempts.delete(k); sessionStorage.setItem(SK, k) // mock-only flag, not a credential
     return wait(s.student, mockConfig.latencyMs) },
-  resendOtp: (id: string) => { issue(id); return wait(startResult(id), mockConfig.latencyMs) },
+  resendOtp: (id) => { issue(id); return wait(startResult(id), mockConfig.latencyMs) },
   logout: () => { sessionStorage.removeItem(SK); return wait(null, 100) },
   me: () => { const s = current(); return s ? wait(s.student, 100) : err(401, 'UNAUTHENTICATED') },
 }
@@ -59,15 +59,15 @@ const amText = { title: 'የኖን-ካፌ ምዝገባ ደንቦችና ሁኔታ
   { heading: '7. የግል መረጃ', paragraphs: ['ዩኒቨርሲቲው የቀረበውን መረጃ በጸደቀው የግላዊነት ፖሊሲ መሠረት ለዚህ የምዝገባ ሂደት ብቻ ይጠቀማል።'] },
   { heading: '8. በደንቦቹ ላይ የሚደረጉ ለውጦች', paragraphs: ['ደንቦቹ ከተቀየሩ ተማሪው ከማስገባቱ በፊት አዲሱን ስሪት ማንበብና መቀበል አለበት።'] }] }
 export const regMock = {
-  eligibility: (): Promise<Eligibility> => { const s = current(); if (!s) return err(401, 'UNAUTHENTICATED')
+  eligibility: () => { const s = current(); if (!s) return err(401, 'UNAUTHENTICATED')
     const k = s.student.universityId; return wait(state.submitted.has(k) ? { status: 'EXISTING_APPLICATION' } : { status: s.elig, reason: s.reason }, 200) },
   // PLACEHOLDER ONLY: not DBU policy. Real text, version, and updates come from the backend.
-  terms: (): Promise<Terms> => wait({ version: 'sample-1', ...enText, translations: { en: enText, am: amText } }, 200),
+  terms: () => wait({ version: 'sample-1', ...enText, translations: { en: enText, am: amText } }, 200),
   // Mock of the backend's independent re-validation. The real backend must do the same (see README).
-  submit: (key: string, form?: FormData): Promise<SubmitResult> => {
+  submit: (key, form) => {
     const s = current(); if (!s) return err(401, 'UNAUTHENTICATED'); const id = s.student.universityId
-    const net = String(form?.get('network') ?? ''), phone = String(form?.get('phone') ?? ''), acct = String(form?.get('bankAccountNumber') ?? '')
-    if (!form?.get('termsVersion')) return err(422, 'TERMS_REQUIRED')
+    const net = String(_nullishCoalesce(_optionalChain([form, 'optionalAccess', _3 => _3.get, 'call', _4 => _4('network')]), () => ( ''))), phone = String(_nullishCoalesce(_optionalChain([form, 'optionalAccess', _5 => _5.get, 'call', _6 => _6('phone')]), () => ( ''))), acct = String(_nullishCoalesce(_optionalChain([form, 'optionalAccess', _7 => _7.get, 'call', _8 => _8('bankAccountNumber')]), () => ( '')))
+    if (!_optionalChain([form, 'optionalAccess', _9 => _9.get, 'call', _10 => _10('termsVersion')])) return err(422, 'TERMS_REQUIRED')
     if (form.get('termsVersion') !== 'sample-1') return err(422, 'TERMS_OUTDATED')
     if (net !== 'ETHIO_TELECOM' && net !== 'SAFARICOM') return err(422, 'NETWORK_INVALID')
     if (phoneError(phone, net)) return err(422, 'PHONE_INVALID')
@@ -75,18 +75,18 @@ export const regMock = {
     if (s.elig === 'PERIOD_CLOSED') return err(409, 'PERIOD_CLOSED')
     if (s.elig === 'EXISTING_APPLICATION') return err(409, 'DUPLICATE')
     if (s.elig !== 'ELIGIBLE') return err(403, 'NOT_ELIGIBLE') // backend must re-check eligibility at submit; the UI gate is not enough
-    if (state.keys.has(key)) return wait({ reference: state.keys.get(key)!, bankVerification: 'FINANCE_REVIEW' }, 300) // idempotent replay
+    if (state.keys.has(key)) return wait({ reference: state.keys.get(key), bankVerification: 'FINANCE_REVIEW' }, 300) // idempotent replay
     if (state.submitted.has(id)) return err(409, 'DUPLICATE')
     const reference = `NC-2026-${Math.floor(Math.random() * 9000 + 1000)}`; state.keys.set(key, reference); state.submitted.set(id, reference)
     return wait({ reference, bankVerification: 'FINANCE_REVIEW' }, 500) },
 }
 
 // --- My application / notifications (mock mode only; the real data comes from the backend) ---
-export const mineMock = (): Promise<MyRegistration> => { const s = current(); if (!s) return err(401, 'UNAUTHENTICATED')
+export const mineMock = () => { const s = current(); if (!s) return err(401, 'UNAUTHENTICATED')
   const ref = state.submitted.get(s.student.universityId); if (!ref) return err(404, 'NOT_FOUND')
   const at = new Date().toISOString()
   return wait({ reference: ref, status: 'PENDING', submittedAt: at, bankVerification: 'FINANCE_REVIEW', cafeAccess: 'DENIED', network: 'ETHIO_TELECOM',
     phoneMasked: '09******00', bankMasked: '*********0000', documents: [{ name: 'document.pdf', type: 'PDF', sizeBytes: 1024 }], history: [{ status: 'PENDING', at }] }, 300) }
-export const resubmitMock = (): Promise<SubmitResult> => err(409, 'INVALID_STATE')
-export const notifMock = { list: (): Promise<AppNotification[]> => { const s = current(); const ref = s && state.submitted.get(s.student.universityId)
+export const resubmitMock = () => err(409, 'INVALID_STATE')
+export const notifMock = { list: () => { const s = current(); const ref = s && state.submitted.get(s.student.universityId)
   return wait(ref ? [{ id: 'n1', type: 'SUBMITTED', reference: ref, createdAt: new Date().toISOString(), read: false }] : [], 200) } }
