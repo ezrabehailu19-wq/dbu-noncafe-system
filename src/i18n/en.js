@@ -123,5 +123,5 @@ export const en = {
   'notif.NON_CAFE_ACTIVE': 'Your non-cafe registration is now active for the current semester. You are no longer permitted to access the university cafeteria using your student ID.',
   'notif.other': 'There is an update on your application.',
   'notif.markRead': 'Mark as read',
-} as const
-export type Key = keyof typeof en
+} 
+
