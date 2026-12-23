@@ -1,4 +1,4 @@
-// REAL-MODE (VITE_USE_MOCK=false) request contract. The backend here is a STUB adapter that records requests and returns scripted responses.
+import {jsx as _jsx} from "react/jsx-runtime"; function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } }// REAL-MODE (VITE_USE_MOCK=false) request contract. The backend here is a STUB adapter that records requests and returns scripted responses.
 // It checks what the frontend SENDS and how it REACTS. It does NOT test Spring Boot, CORS, cookies or CSRF on a real server.
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -12,7 +12,7 @@ let api, services, App, Providers, pending
 const student = { id: 's1', universityId: 'DBU1400001', name: 'Sample Student', role: 'STUDENT', department: 'CS', year: 3 }
 beforeAll(async () => { ({ api } = await import('../src/api/client')); services = await import('../src/api/services'); App = (await import('../src/App')).default; Providers = (await import('../src/providers')).default; ({ pending } = await import('../src/auth/pending'))
   api.defaults.adapter = async (config) => { const r = { method: config.method, url: config.url, data: config.data, headers: { ...config.headers }, withCredentials: config.withCredentials, baseURL: config.baseURL }; calls.push(r)
-    const o = script(r); const res = { data: o.data ?? null, status: o.status, statusText: '', headers: {}, config, request: {} }
+    const o = script(r); const res = { data: _nullishCoalesce(o.data, () => ( null)), status: o.status, statusText: '', headers: {}, config, request: {} }
     if (o.status >= 400) throw Object.assign(new Error('x'), { config, response: res, isAxiosError: true }); return res } })
 beforeEach(() => { calls = []; pending.clear(); script = () => ({ status: 200, data: {} }) })
 describe('real mode is selected and mock code is not used', () => { it('USE_MOCK=false, base URL from env, cookies enabled', async () => {
@@ -36,7 +36,7 @@ describe('session is confirmed by the server before the UI trusts it', () => {
       : r.url === '/auth/start' ? { status: 200, data: { maskedEmail: 'a•••@u•••', expiresInSeconds: 120, resendAfterSeconds: 30 } } : r.url === '/auth/verify-otp' ? (verified = true, { status: 200, data: student })
       : r.url === '/registrations/eligibility' ? { status: 200, data: { status: 'ELIGIBLE' } } : { status: 200, data: {} }
     window.history.pushState({}, '', '/identify'); const u = userEvent.setup()
-    render(<StrictMode><BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Providers><App /></Providers></BrowserRouter></StrictMode>)
+    render(_jsx(StrictMode, { children: _jsx(BrowserRouter, { future: { v7_startTransition: true, v7_relativeSplatPath: true }, children: _jsx(Providers, { children: _jsx(App, {} )})})}))
     await u.type(await screen.findByLabelText('University ID'), 'DBU1400001'); await u.click(screen.getByRole('button', { name: 'Continue' }))
     await u.type(await screen.findByLabelText('Verification code'), '123456'); await u.click(screen.getByRole('button', { name: 'Verify' })) }
   it('verify 200 + /students/me 200 -> eligibility page', async () => { await run({ status: 200 }); expect(await screen.findByRole('heading', { name: 'Eligibility check' })).toBeInTheDocument(); expect(window.location.pathname).toBe('/eligibility') })
