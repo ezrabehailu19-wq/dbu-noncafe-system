@@ -5,13 +5,13 @@ import { en } from '../src/i18n/en'
 import { am } from '../src/i18n/am'
 import { fast, login, mount, readyReadTerms } from './helpers'
 beforeEach(fast)
-const ph = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',')
+const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',')
 describe('translations (T28/T29)', () => {
   it('every English key has a non-empty Amharic text with the same placeholders', () => {
-    for (const k of Object.keys(en) as (keyof typeof en)[]) { expect(am[k], k).toBeTruthy(); expect(ph(am[k]), `placeholders of ${k}`).toBe(ph(en[k])) }
+    for (const k of Object.keys(en) ) { expect(am[k], k).toBeTruthy(); expect(ph(am[k]), `placeholders of ${k}`).toBe(ph(en[k])) }
     expect(Object.keys(am).length).toBe(Object.keys(en).length) })
   it('no Latin-only leftovers in Amharic except brand/format tokens', () => {
-    const allowed = new Set(['lang.en', 'logo.alt']); const bad = (Object.keys(am) as (keyof typeof am)[]).filter(k => !allowed.has(k) && !/[\u1200-\u137F]/.test(am[k])); expect(bad).toEqual([]) })
+    const allowed = new Set(['lang.en', 'logo.alt']); const bad = (Object.keys(am) ).filter(k => !allowed.has(k) && !/[\u1200-\u137F]/.test(am[k])); expect(bad).toEqual([]) })
   it('language switch works on the landing page, sets <html lang>, and survives a refresh', async () => {
     const u = userEvent.setup(); const r = mount('/'); expect(await screen.findByRole('heading', { name: /Register as a non-cafe student/ })).toBeInTheDocument()
     await u.click(screen.getByRole('button', { name: 'አማርኛ' })); expect(await screen.findByRole('heading', { name: am['landing.title'] })).toBeInTheDocument()
@@ -29,7 +29,7 @@ describe('translations (T28/T29)', () => {
   it('Terms: complete English and Amharic versions, switchable while reading, checkbox never preselected', async () => {
     const u = userEvent.setup(); mount('/identify'); await login(u); await u.click(await screen.findByRole('link', { name: 'Continue to application' }))
     await u.click(await screen.findByLabelText(/Ethio telecom/)); await u.type(screen.getByLabelText(/^Phone number/), '0911223344'); await u.type(screen.getByLabelText(/CBE account number/), '1000123456789')
-    await u.upload(document.getElementById('docs') as HTMLInputElement, new File(['x'], 'a.pdf', { type: 'application/pdf' })); await u.click(await screen.findByRole('button', { name: 'Review application' }))
+    await u.upload(document.getElementById('docs') , new File(['x'], 'a.pdf', { type: 'application/pdf' })); await u.click(await screen.findByRole('button', { name: 'Review application' }))
     await u.click(await readyReadTerms()); const dlg = await screen.findByRole('dialog')
     expect(within(dlg).getByText('1. Purpose')).toBeInTheDocument(); expect(within(dlg).getAllByRole('heading', { level: 3 }).length).toBe(9)
     await u.click(within(dlg).getByRole('button', { name: 'አማርኛ' })); expect(await within(dlg).findByText('1. ዓላማ')).toBeInTheDocument(); expect(within(dlg).getAllByRole('heading', { level: 3 }).length).toBe(9)
