@@ -6,12 +6,12 @@ import { StrictMode } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.stubEnv('VITE_USE_MOCK', 'false'); vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8080/api/v1')
-type Req = { method: string; url: string; data: any; headers: Record<string, any>; withCredentials?: boolean; baseURL?: string }
-let calls: Req[] = []; let script: (r: Req) => { status: number; data?: any }
-let api: any, services: any, App: any, Providers: any, pending: any
+
+let calls = []; let script
+let api, services, App, Providers, pending
 const student = { id: 's1', universityId: 'DBU1400001', name: 'Sample Student', role: 'STUDENT', department: 'CS', year: 3 }
 beforeAll(async () => { ({ api } = await import('../src/api/client')); services = await import('../src/api/services'); App = (await import('../src/App')).default; Providers = (await import('../src/providers')).default; ({ pending } = await import('../src/auth/pending'))
-  api.defaults.adapter = async (config: any) => { const r: Req = { method: config.method, url: config.url, data: config.data, headers: { ...config.headers }, withCredentials: config.withCredentials, baseURL: config.baseURL }; calls.push(r)
+  api.defaults.adapter = async (config) => { const r = { method: config.method, url: config.url, data: config.data, headers: { ...config.headers }, withCredentials: config.withCredentials, baseURL: config.baseURL }; calls.push(r)
     const o = script(r); const res = { data: o.data ?? null, status: o.status, statusText: '', headers: {}, config, request: {} }
     if (o.status >= 400) throw Object.assign(new Error('x'), { config, response: res, isAxiosError: true }); return res } })
 beforeEach(() => { calls = []; pending.clear(); script = () => ({ status: 200, data: {} }) })
@@ -28,10 +28,10 @@ describe('endpoint/method/body contract', () => {
   it('submission is multipart with ONLY network, phone, bankAccountNumber, termsVersion, documents; never name/ID/department; has Idempotency-Key', async () => {
     const f = new FormData(); f.append('network', 'ETHIO_TELECOM'); f.append('phone', '0911223344'); f.append('bankAccountNumber', '1000123456789'); f.append('termsVersion', 'v1'); f.append('documents', new File(['x'], 'a.pdf'))
     await services.registrationApi.submit(f, 'key-123'); const c = calls[0]; expect(`${c.method} ${c.url}`).toBe('post /registrations'); expect(c.headers['Idempotency-Key']).toBe('key-123')
-    expect([...new Set([...(c.data as FormData).keys()])].sort()).toEqual(['bankAccountNumber', 'documents', 'network', 'phone', 'termsVersion']) })
+    expect([...new Set([...(c.data ).keys()])].sort()).toEqual(['bankAccountNumber', 'documents', 'network', 'phone', 'termsVersion']) })
 })
 describe('session is confirmed by the server before the UI trusts it', () => {
-  const run = async (me: { status: number }) => { let verified = false // before verify there is no session; afterwards /students/me depends on whether the cookie was accepted
+  const run = async (me) => { let verified = false // before verify there is no session; afterwards /students/me depends on whether the cookie was accepted
     script = r => r.url === '/students/me' ? (verified && me.status === 200 ? { status: 200, data: student } : { status: 401, data: { code: 'UNAUTH' } })
       : r.url === '/auth/start' ? { status: 200, data: { maskedEmail: 'a•••@u•••', expiresInSeconds: 120, resendAfterSeconds: 30 } } : r.url === '/auth/verify-otp' ? (verified = true, { status: 200, data: student })
       : r.url === '/registrations/eligibility' ? { status: 200, data: { status: 'ELIGIBLE' } } : { status: 200, data: {} }
