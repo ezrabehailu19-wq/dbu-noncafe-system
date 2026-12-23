@@ -6,6 +6,10 @@ export default defineConfig(env =>
     base(env),
     defineConfig({
       test: {
+        include: [
+          'tests/**/*.test.{js,jsx}',
+          'tests/**/*.spec.{js,jsx}',
+        ],
         environment: 'jsdom',
         environmentOptions: {
           jsdom: { url: 'http://localhost/' },
