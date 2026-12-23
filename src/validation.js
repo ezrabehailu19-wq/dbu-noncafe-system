@@ -1,3 +1,9 @@
+
+
+
+
+
+ 
 export const NETWORKS = {
   ETHIO_TELECOM: { prefix: '09', placeholder: '09XXXXXXXX' }, SAFARICOM: { prefix: '07', placeholder: '07XXXXXXXX' } }
 export const CBE_PLACEHOLDER = '1000XXXXXXXXX' // format pattern only, never a real account number
