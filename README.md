@@ -1,13 +1,13 @@
-﻿# DBU Non-Cafe Student Registration â€“ Student Portal (frontend)
+﻿# DBU Non-Cafe Student Registration – Student Portal (frontend)
 
-React + JavaScript + Vite + Tailwind. Student portal only; the cafe portal was removed from this build (not rebuilt yet).
-Languages: English and Amharic (áŠ áˆ›áˆ­áŠ›), switchable from every header; the choice persists in `localStorage` (`dbu:lang`).
+React + TypeScript + Vite + Tailwind. Student portal only; the cafe portal was removed from this build (not rebuilt yet).
+Languages: English and Amharic (አማርኛ), switchable from every header; the choice persists in `localStorage` (`dbu:lang`).
 
     npm install
     cp .env.example .env
     npm run dev
 
-Mock mode is the default (`VITE_USE_MOCK=true`, fictional data, never included in production builds: `npm run check:bundle`). Demo code `123456` with: `DBU1400001` eligible Â· `â€¦02` not eligible Â· `â€¦03` period closed Â· `â€¦04` already applied Â· `â€¦05` eligibility unavailable Â· `â€¦06` no official email.
+Mock mode is the default (`VITE_USE_MOCK=true`, fictional data, never included in production builds: `npm run check:bundle`). Demo code `123456` with: `DBU1400001` eligible · `…02` not eligible · `…03` period closed · `…04` already applied · `…05` eligibility unavailable · `…06` no official email.
 Real mode: set `VITE_USE_MOCK=false` and `VITE_API_BASE_URL`. All calls live in `src/api/services.js`; mock data only in `src/api/mock.js`.
 
 ## Endpoint assumptions
@@ -29,7 +29,7 @@ Frontend rules live in `src/validation.js`; `server-reference/validation.js` is 
 - These are format checks only. They do not prove the account exists or belongs to the student; Finance verifies ownership separately.
 
 ## Localization
-All text lives in `src/i18n/en.js` (source of truth) and `src/i18n/am.js` (must define every key: tests check required keys and placeholders). Validation and API errors are i18n keys translated at render time. IDs, account numbers and phone numbers are never translated. Amharic uses self-hosted Noto Sans Ethiopic (`@fontsource`).
+All text lives in `src/i18n/en.js` (source of truth) and `src/i18n/am.js` (must define every key: tests check it, including placeholders). Validation and API errors are i18n keys translated at render time. IDs, account numbers and phone numbers are never translated. Amharic uses self-hosted Noto Sans Ethiopic (`@fontsource`).
 **The Amharic text is a draft and the sample Terms are placeholders.** DBU must approve the Terms and a native reviewer must check the translation. `GET /terms/current` may include optional `translations: { en: {title, sections}, am: {...} }` next to `version`; if a language is missing the dialog says so and shows English. (Needs backend confirmation.)
 
 ## Authentication flow
@@ -42,6 +42,3 @@ All text lives in `src/i18n/en.js` (source of truth) and `src/i18n/am.js` (must 
 
 ## What the tests are (and aren't)
 `tests/` run the real React tree in jsdom against `api/mock.js` (MOCK) and a stub axios adapter (`contract.test.jsx`, real mode). They do not talk to Spring Boot, the Registrar, CORS, cookies or CSRF on a real server. `e2e/browser-e2e.mjs` is an optional real-Chromium check, also in mock mode.
-
-
-
