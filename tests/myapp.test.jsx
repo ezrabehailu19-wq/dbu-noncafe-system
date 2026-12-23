@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fast, login, mount } from './helpers'
 beforeEach(fast)
-const go = async (p: string) => act(async () => { window.history.pushState({}, '', p); window.dispatchEvent(new PopStateEvent('popstate')) })
+const go = async (p) => act(async () => { window.history.pushState({}, '', p); window.dispatchEvent(new PopStateEvent('popstate')) })
 describe('My application and Notifications', () => {
   it('shows an empty state and a link to check eligibility before any application exists', async () => {
     const u = userEvent.setup(); mount('/identify'); await login(u); await screen.findByRole('heading', { name: 'Eligibility check' })
